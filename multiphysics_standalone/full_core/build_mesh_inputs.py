@@ -9,9 +9,35 @@ def build_parser():
     return parser.parse_args()
 
 
+def set_drum_data():
+    num_drums = 12
+    drum_angle_offset = 360 / num_drums
+
+    drum_data = []
+    for drum_num in range(num_drums):
+        if drum_num % 2:
+            side_to_adapt_stencil = [0, 1]
+        else:
+            side_to_adapt_stencil = [-1, 0, 1]
+
+        sides_to_adapt = [(x + int(drum_num / 2)) % 6 for x in side_to_adapt_stencil]
+
+        drum_info = {
+            "sides_to_adapt": sides_to_adapt,
+            "start_angle": (drum_num + 0.5) * drum_angle_offset,
+        }
+        drum_data.append(drum_info)
+
+    return drum_data
+
+
 def build_mesh_file(remove_blocks):
     main_template_filename = "full_core_mesh_template.i"
     drum_template_filename = "control_drum_template.i"
+
+    # this alternative automates the generation of drum data, but
+    # reorder's the drum numbering
+    test_drum_data = set_drum_data()
 
     drum_data = (
         {"sides_to_adapt": [3, 4], "start_angle": 225},
